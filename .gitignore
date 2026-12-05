@@ -1,0 +1,23 @@
+# DOSBox & Turbo Prolog build/runtime artifacts
+*.EXE
+*.OBJ
+*.SYM
+*.BAK
+*.TMP
+*.SWP
+stdout.txt
+stderr.txt
+
+# Microsoft Office temporary lock files & root lock copy (tracked copy lives in presentation/)
+~$*
+*.tmp
+/BONNABONDHU_SLIDES.pptx
+
+# OS & Editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc

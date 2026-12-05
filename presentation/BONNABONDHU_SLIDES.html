@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BonnaBondhu — Project Presentation (12 Slides)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background-color: #eef2f6;
+      color: #111827;
+    }
+    .slide-enter { animation: slideIn 0.22s ease-out; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .grid-tile { transition: transform 0.12s ease; }
+    .grid-tile:hover { transform: scale(1.06); }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      color: #0f4c81;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+  </style>
+</head>
+<body class="bg-[#eef2f6] text-[#111827] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-3 md:p-5 flex flex-col gap-3 min-h-[700px]">
+
+    <!-- Clean Top Toolbar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-xl bg-white border border-slate-300 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-2.5 h-8 rounded-full bg-[#0f4c81]"></div>
+        <div>
+          <div class="text-base font-bold text-slate-900 leading-tight">BonnaBondhu — Flood Rescue Agent</div>
+          <div class="text-sm text-slate-600">Turbo Prolog 2.0 • AI Lab Presentation</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="btn-jump-video" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#0f4c81] text-white hover:bg-[#0c3d68] cursor-pointer">
+          &#9654; Watch 30s Demo
+        </button>
+        <button id="btn-overview" class="px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer">
+          All Slides
+        </button>
+        <button id="btn-fullscreen" class="px-3 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer" title="Fullscreen">
+          &#x26F6;
+        </button>
+        <span id="slide-counter" class="font-mono text-sm font-bold px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 tabular-nums">1 / 12</span>
+      </div>
+    </header>
+
+    <!-- White Slide Canvas -->
+    <main id="slide-stage" class="flex-1 rounded-2xl bg-white border border-slate-300 shadow-md overflow-hidden flex flex-col justify-between min-h-[540px] slide-enter">
+      <!-- Slide HTML injected here -->
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-xl bg-white border border-slate-300 shadow-sm">
+      <button id="btn-prev" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer disabled:opacity-40">
+        &larr; Previous
+      </button>
+
+      <div id="slide-dots" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-sm text-slate-500">Use &larr; / &rarr; keys</span>
+        <button id="btn-next" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#0f4c81] text-white hover:bg-[#0c3d68] cursor-pointer disabled:opacity-40">
+          Next &rarr;
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 12-Slide Grid Modal -->
+  <div id="overview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 p-4 flex items-center justify-center">
+    <div class="max-w-4xl w-full rounded-2xl bg-white border border-slate-300 p-6 space-y-4 max-h-[85vh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h2 class="text-xl font-bold text-slate-900">Jump to Slide (12 Pages)</h2>
+        <button id="btn-close-overview" class="px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer">Close</button>
+      </div>
+      <div id="overview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const TOTAL_SLIDES = 12;
+  let currentSlide = 0;
+
+  const SCENARIOS = {
+    haor: {
+      name: '1. Haor Floodplain (MVP & V2)',
+      interval: 'Fixed / Every 5 steps',
+      rows: [
+        ['B','.','.','.','D','.','~','~'],
+        ['.','~','.','~','~','.','C','~'],
+        ['.','C','~','.','~','~','~','.'],
+        ['~','~','~','~','.','~','~','D'],
+        ['.','.','C','~','B','~','.','~'],
+        ['D','~','~','~','~','.','~','C'],
+        ['~','C','~','.','~','~','.','~'],
+        ['~','~','~','.','D','~','~','.']
+      ],
+      surv: [[3,2,'elder'],[5,3,'child+adult'],[3,6,'child'],[7,7,'adult']]
+    },
+    river: {
+      name: '2. Jamuna River Bank (V2)',
+      interval: 'Rises every 5 steps',
+      rows: [
+        ['B','.','.','~','D','.','~','D'],
+        ['.','.','~','.','~','~','D','.'],
+        ['~','C','.','~','.','~','.','~'],
+        ['.','~','~','~','~','.','C','~'],
+        ['~','.','D','.','~','B','~','.'],
+        ['C','~','.','~','.','~','~','D'],
+        ['~','.','~','C','~','.','~','.'],
+        ['~','~','.','~','~','D','~','.']
+      ],
+      surv: [[3,2,'child'],[6,3,'adult'],[5,6,'elder+child'],[6,7,'adult']]
+    },
+    coastal: {
+      name: '3. Coastal Cyclone Surge (V2)',
+      interval: 'Rises every 4 steps',
+      rows: [
+        ['B','.','~','~','.','C','~','D'],
+        ['.','~','.','~','~','~','.','~'],
+        ['~','.','D','~','~','.','C','~'],
+        ['~','C','~','~','.','~','~','.'],
+        ['.','~','~','B','~','D','~','~'],
+        ['D','~','~','~','.','~','~','C'],
+        ['~','C','~','~','~','~','.','~'],
+        ['~','.','~','~','~','D','~','.']
+      ],
+      surv: [[4,2,'elder'],[5,4,'child+adult'],[3,5,'child'],[5,7,'elder']]
+    }
+  };
+
+  const SLIDE_META = [
+    { num: '1', title: 'Title & Overview' },
+    { num: '2', title: '8x8 Flood Scenarios' },
+    { num: '3', title: 'How the Agent Works' },
+    { num: '4', title: 'Percepts & Rules 1-2' },
+    { num: '5', title: 'Rules 3 & 5 (Hazards)' },
+    { num: '6', title: 'Shortest Path (IDDFS)' },
+    { num: '7', title: 'Boat & Triage (Rule 6)' },
+    { num: '8', title: 'V2: Rising Water' },
+    { num: '9', title: 'V3: Clues & Strategy' },
+    { num: '10', title: 'Turbo Prolog 2.0 Fixes' },
+    { num: '11', title: '30s Project Video Demo' },
+    { num: '12', title: 'Results & Q&A' }
+  ];
+
+  let activeScen = 'haor';
+  let activeArchNode = 0;
+  let rule2Clicked = new Set(['1,1']);
+  let rule3Stage = 0;
+  let iddfsDepth = 1;
+  let triageStage = 0;
+  let floodStep = 0;
+
+  let vidPlaying = false;
+  let vidTime = 0;
+  let vidLastTs = null;
+  let vidRaf = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+
+  function tileStyle(ch) {
+    if (ch === 'B') return 'bg-emerald-600 text-white border-emerald-700';
+    if (ch === '.') return 'bg-amber-100 text-amber-900 border-amber-300';
+    if (ch === '~') return 'bg-sky-100 text-sky-900 border-sky-300';
+    if (ch === 'D') return 'bg-blue-800 text-white border-blue-900';
+    if (ch === 'C') return 'bg-rose-600 text-white border-rose-700';
+    return 'bg-slate-100 text-slate-800 border-slate-300';
+  }
+
+  function slideHeader(num, heading, rightHtml = '') {
+    return `
+      <div class="border-t-4 border-[#0f4c81] px-6 md:px-8 pt-5 pb-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div>
+          <div class="text-sm font-semibold text-[#0f4c81]">Slide ${num} of 12</div>
+          <h2 class="text-2xl md:text-3xl font-bold text-slate-900">${heading}</h2>
+        </div>
+        <div>${rightHtml}</div>
+      </div>
+    `;
+  }
+
+  function slideFooter(note) {
+    return `
+      <div class="px-6 md:px-8 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-sm text-slate-600">
+        <span>${note}</span>
+        <span class="font-semibold text-slate-700">BonnaBondhu • Turbo Prolog 2.0</span>
+      </div>
+    `;
+  }
+
+  function renderSlideHTML(idx) {
+    switch (idx) {
+      case 0: return renderSlide1();
+      case 1: return renderSlide2();
+      case 2: return renderSlide3();
+      case 3: return renderSlide4();
+      case 4: return renderSlide5();
+      case 5: return renderSlide6();
+      case 6: return renderSlide7();
+      case 7: return renderSlide8();
+      case 8: return renderSlide9();
+      case 9: return renderSlide10();
+      case 10: return renderSlide11();
+      case 11: return renderSlide12();
+      default: return '';
+    }
+  }
+
+  // SLIDE 1: Clean White Academic Title Slide
+  function renderSlide1() {
+    return `
+      <div class="border-t-8 border-[#0f4c81] flex-1 flex flex-col justify-between bg-white">
+        <div class="px-7 md:px-10 py-8 my-auto grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-5">
+            <div class="inline-block px-3.5 py-1.5 rounded-md bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold">
+              Educational Flood-Rescue Simulation (Not a Real Rescue System)
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight">
+              BonnaBondhu
+            </h1>
+            <p class="text-xl md:text-2xl font-semibold text-[#0f4c81]">
+              A Knowledge-Based Rescue Agent in Turbo Prolog 2.0
+            </p>
+            <p class="text-base md:text-lg text-slate-600">
+              Wumpus-World logical reasoning, safe pathfinding, and rescue triage on an 8&times;8 Bangladesh flood grid.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-base">
+              <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-sm text-slate-500">Course</div>
+                <div class="font-bold text-slate-900">AI Lab (Dr. M. S. Hossain)</div>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-sm text-slate-500">Prepared By</div>
+                <div class="font-bold text-slate-900">Omar Faruk (23701071)</div>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-sm text-slate-500">Environment</div>
+                <div class="font-bold text-slate-900">DOSBox + D: Drive</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clean Handcrafted Map Illustration -->
+          <div class="md:col-span-5 flex justify-center">
+            <div class="w-full max-w-xs p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <svg viewBox="0 0 240 230" class="w-full h-auto">
+                <rect x="20" y="16" width="200" height="175" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- 4x3 clean tiles -->
+                <rect x="34" y="30" width="48" height="44" rx="6" fill="#059669"/>
+                <text x="58" y="58" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">B</text>
+
+                <rect x="92" y="30" width="48" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+                <text x="116" y="58" text-anchor="middle" fill="#0369a1" font-size="18" font-weight="bold">S</text>
+
+                <rect x="150" y="30" width="48" height="44" rx="6" fill="#e11d48"/>
+                <text x="174" y="58" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">X</text>
+
+                <rect x="34" y="84" width="48" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+                <text x="58" y="112" text-anchor="middle" fill="#0369a1" font-size="18" font-weight="bold">S</text>
+
+                <rect x="92" y="84" width="48" height="44" rx="6" fill="#0f4c81"/>
+                <text x="116" y="112" text-anchor="middle" fill="#fff" font-size="19" font-weight="bold">A</text>
+
+                <rect x="150" y="84" width="48" height="44" rx="6" fill="#f59e0b"/>
+                <text x="174" y="112" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">H</text>
+
+                <path d="M58 52 L116 52 L116 106 L174 106" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+                <text x="120" y="164" text-anchor="middle" fill="#334155" font-size="13" font-weight="bold">Safe Path Rescue</text>
+                <text x="120" y="214" text-anchor="middle" fill="#64748b" font-size="12">B=Shelter  S=Safe  X=Hazard  H=Survivor</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        ${slideFooter('Press Next or click Watch 30s Demo anytime')}
+      </div>
+    `;
+  }
+
+  // SLIDE 2: 8x8 Flood World
+  function renderSlide2() {
+    const sc = SCENARIOS[activeScen];
+    let gridCells = '';
+    for (let y = 0; y < 8; y++) {
+      for (let x = 0; x < 8; x++) {
+        const ch = sc.rows[y][x];
+        const hasS = sc.surv.find(s => s[0] === x + 1 && s[1] === y + 1);
+        gridCells += `
+          <div class="grid-tile aspect-square rounded border flex items-center justify-center text-sm font-mono font-bold ${tileStyle(ch)}" title="(${x+1},${y+1})">
+            ${hasS ? '<span class="text-rose-700 font-extrabold">*</span>' : ch}
+          </div>`;
+      }
+    }
+    const btns = `
+      <div class="flex flex-wrap gap-2">
+        ${['haor','river','coastal'].map(k => `
+          <button data-scen="${k}" class="scen-btn px-3.5 py-2 rounded-lg text-sm font-semibold border cursor-pointer ${activeScen===k ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'}">
+            ${k==='haor'?'Haor':k==='river'?'Jamuna River':'Coastal Surge'}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    return `
+      ${slideHeader(2, 'The 8\u00D78 Flooded Map & 3 Scenarios', btns)}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex justify-between text-sm mb-2.5">
+            <span class="font-bold text-slate-900">${sc.name}</span>
+            <span class="text-slate-600">${sc.interval}</span>
+          </div>
+          <div class="grid grid-cols-8 gap-1.5">${gridCells}</div>
+        </div>
+
+        <div class="md:col-span-6 space-y-3 text-base">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-lg bg-emerald-600 text-white font-mono font-bold flex items-center justify-center text-lg">B</span>
+              <div><div class="font-bold">Shelter</div><div class="text-sm text-slate-600">Start &amp; Drop-off</div></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-mono font-bold flex items-center justify-center text-lg">.</span>
+              <div><div class="font-bold">Land / ~</div><div class="text-sm text-slate-600">Boat Passable</div></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-lg bg-blue-800 text-white font-mono font-bold flex items-center justify-center text-lg">D</span>
+              <div><div class="font-bold">Deep Water</div><div class="text-sm text-slate-600">Current Sound</div></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-lg bg-rose-600 text-white font-mono font-bold flex items-center justify-center text-lg">C</span>
+              <div><div class="font-bold">Collapsed</div><div class="text-sm text-slate-600">Debris Clues</div></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-900">Survivors (*):</span>
+            <div class="flex gap-2 text-sm font-semibold">
+              <span class="px-2.5 py-1 rounded bg-rose-100 text-rose-800">Child (1st)</span>
+              <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800">Elder (2nd)</span>
+              <span class="px-2.5 py-1 rounded bg-sky-100 text-sky-800">Adult (3rd)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Click scenario buttons above to inspect all 3 maps')}
+    `;
+  }
+
+  // SLIDE 3: How the Agent Works
+  function renderSlide3() {
+    const nodes = [
+      { title: '1. Sense', sub: 'Check 4 Neighbours', pred: 'get_percepts/5', detail: 'Boat listens for current_sound (deep water), debris (collapsed bridge/house), and help_call (survivors).' },
+      { title: '2. Remember', sub: 'Prolog Database', pred: 'safe_cell / visited', detail: 'Stores everything learned so far in dynamic facts updated with assert and retract.' },
+      { title: '3. Reason', sub: 'Rules 1, 2 & 3', pred: 'sense_and_infer/2', detail: 'Proves nearby cells safe when quiet, or pins down a single hidden hazard by elimination.' },
+      { title: '4. Plan Path', sub: 'Shortest Safe Route', pred: 'find_safe_path/6', detail: 'Runs Iterative-Deepening Search strictly over proven safe cells (no findall used).' },
+      { title: '5. Rescue', sub: 'Triage & Return', pred: 'mission_loop/0', detail: 'Picks up to 2 people (children first), returns to shelter, and adapts when water rises.' }
+    ];
+    const sel = nodes[activeArchNode];
+    return `
+      ${slideHeader(3, 'How the Agent Thinks Each Step')}
+      <div class="px-6 md:px-8 py-6 space-y-5 flex-1 flex flex-col justify-center">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          ${nodes.map((n, i) => `
+            <button data-arch="${i}" class="arch-btn text-left p-4 rounded-xl border cursor-pointer transition flex flex-col justify-between ${activeArchNode===i ? 'bg-[#0f4c81] text-white border-[#0f4c81] shadow' : 'bg-slate-50 text-slate-900 border-slate-200 hover:border-[#0f4c81]'}">
+              <div>
+                <div class="text-base font-bold">${n.title}</div>
+                <div class="text-sm mt-1 ${activeArchNode===i ? 'text-sky-100' : 'text-slate-600'}">${n.sub}</div>
+              </div>
+              <div class="mt-3 pt-2 border-t ${activeArchNode===i ? 'border-white/25 text-sky-100' : 'border-slate-200 text-[#0f4c81]'} text-xs font-mono font-semibold">${n.pred}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-5">
+          <div class="space-y-1.5 flex-1">
+            <div class="text-sm font-mono font-bold text-[#0f4c81]">Predicate: ${sel.pred}</div>
+            <div class="text-xl font-bold text-slate-900">${sel.title} — ${sel.sub}</div>
+            <p class="text-base text-slate-700">${sel.detail}</p>
+          </div>
+          <div class="px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-mono text-slate-700 shrink-0">
+            Sense &rarr; Infer &rarr; Plan &rarr; Move &rarr; Print WHY
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Click any of the 5 boxes above to inspect its role')}
+    `;
+  }
+
+  // SLIDE 4: Interactive Percepts & Rules 1-2
+  function renderSlide4() {
+    const isSafe = (x,y) => {
+      if (rule2Clicked.has(`${x},${y}`)) return true;
+      for (const key of rule2Clicked) {
+        const [vx, vy] = key.split(',').map(Number);
+        const warned = (vx===2 && vy===2) || (vx===1 && vy===3) || (vx===3 && vy===3) || (vx===2 && vy===4);
+        if (!warned && Math.abs(vx-x)+Math.abs(vy-y)===1) return true;
+      }
+      return false;
+    };
+    let cells = '';
+    for (let y=1; y<=4; y++) {
+      for (let x=1; x<=4; x++) {
+        const vis = rule2Clicked.has(`${x},${y}`);
+        const sf = isSafe(x,y);
+        const cls = vis ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : (sf ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300');
+        const lbl = vis ? 'V' : (sf ? 'S' : '?');
+        cells += `<button data-r2="${x},${y}" class="r2-btn aspect-square rounded-lg border font-mono font-bold text-base flex flex-col items-center justify-center cursor-pointer ${cls}">
+          <span>${lbl}</span>
+          <span class="text-xs opacity-80">(${x},${y})</span>
+        </button>`;
+      }
+    }
+    const resetBtn = `<button id="btn-r2-reset" class="px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer">Reset Grid</button>`;
+    return `
+      ${slideHeader(4, 'Percepts & Proving Safe Cells (Rules 1 & 2)', resetBtn)}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-5 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="text-sm font-medium text-slate-700">Click green <b>S</b> cells to explore (Debris at <b>(2,3)</b>):</div>
+          <div class="grid grid-cols-4 gap-2">${cells}</div>
+        </div>
+
+        <div class="md:col-span-7 space-y-3.5 text-base">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3.5">
+            <span class="px-3 py-1.5 rounded-lg bg-[#0f4c81] text-white font-bold text-sm shrink-0">Rule 1</span>
+            <div>
+              <div class="font-bold text-slate-900">Where we visited is safe</div>
+              <div class="text-slate-600 text-sm mt-0.5">Every cell the boat enters (<b>V</b>) is saved in <code>safe_cell(X,Y)</code>.</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3.5">
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-sm shrink-0">Rule 2</span>
+            <div>
+              <div class="font-bold text-slate-900">Quiet cell &rarr; All 4 neighbours are safe</div>
+              <div class="text-slate-600 text-sm mt-0.5">If neither <code>current_sound</code> nor <code>debris</code> is heard, N/E/S/W turn green (<b>S</b>).</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 text-center text-sm font-semibold">
+            <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900">current_sound<div class="text-xs font-normal text-blue-700">Near Deep Water</div></div>
+            <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">debris<div class="text-xs font-normal text-rose-700">Near Collapsed</div></div>
+            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">help_call<div class="text-xs font-normal text-amber-700">Near Survivor</div></div>
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Every step prints a WHY line naming the rule used')}
+    `;
+  }
+
+  // SLIDE 5: Rule 3 & Rule 5
+  function renderSlide5() {
+    const stages = [
+      { title: 'Step 1: Sound heard at (4,1)', desc: 'Neighbours are (3,1) [safe], (4,2) [unknown], and (5,1) [unknown]. Cannot tell yet.' },
+      { title: 'Step 2: Quiet cell (3,2) clears (4,2)', desc: 'Agent goes via (3,2) where Rule 2 proves (4,2) is SAFE.' },
+      { title: 'Step 3: Rule 3 Pins Down (5,1)!', desc: 'At warned (4,1), only (5,1) is not safe &rarr; (5,1) MUST be a Hazard (X)!' }
+    ];
+    const st = stages[rule3Stage];
+    const s42 = rule3Stage >= 1;
+    const x51 = rule3Stage >= 2;
+    const btns = `
+      <div class="flex gap-2">
+        ${[0,1,2].map(i => `<button data-r3="${i}" class="r3-btn px-3.5 py-2 rounded-lg text-sm font-semibold border cursor-pointer ${rule3Stage===i ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : 'bg-white text-slate-800 border-slate-300'}">Step ${i+1}</button>`).join('')}
+      </div>
+    `;
+    return `
+      ${slideHeader(5, 'Proving Hazards (Rule 3) & Knowing When to Stop (Rule 5)', btns)}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <svg viewBox="0 0 330 190" class="w-full">
+            <rect x="20" y="18" width="84" height="68" rx="8" fill="#059669"/>
+            <text x="62" y="50" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">S (3,1)</text>
+            <text x="62" y="70" text-anchor="middle" fill="#d1fae5" font-size="12">Visited</text>
+
+            <rect x="118" y="18" width="84" height="68" rx="8" fill="#d97706"/>
+            <text x="160" y="50" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">A (4,1)</text>
+            <text x="160" y="70" text-anchor="middle" fill="#fef3c7" font-size="12">SOUND!</text>
+
+            <rect x="216" y="18" width="84" height="68" rx="8" fill="${x51 ? '#e11d48' : '#e2e8f0'}" stroke="${x51 ? '#be123c' : '#94a3b8'}" stroke-width="2"/>
+            <text x="258" y="50" text-anchor="middle" fill="${x51 ? '#fff' : '#334155'}" font-size="15" font-weight="bold">${x51 ? 'X (5,1)' : '? (5,1)'}</text>
+            <text x="258" y="70" text-anchor="middle" fill="${x51 ? '#ffe4e6' : '#475569'}" font-size="12">${x51 ? 'HAZARD' : 'Unknown'}</text>
+
+            <rect x="20" y="102" width="84" height="68" rx="8" fill="${s42 ? '#0f4c81' : '#059669'}"/>
+            <text x="62" y="134" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">${s42 ? 'V (3,2)' : 'S (3,2)'}</text>
+            <text x="62" y="154" text-anchor="middle" fill="#e0f2fe" font-size="12">${s42 ? 'Quiet' : 'Safe'}</text>
+
+            <rect x="118" y="102" width="84" height="68" rx="8" fill="${s42 ? '#059669' : '#e2e8f0'}" stroke="${s42 ? '#047857' : '#94a3b8'}" stroke-width="2"/>
+            <text x="160" y="134" text-anchor="middle" fill="${s42 ? '#fff' : '#334155'}" font-size="15" font-weight="bold">${s42 ? 'S (4,2)' : '? (4,2)'}</text>
+            <text x="160" y="154" text-anchor="middle" fill="${s42 ? '#d1fae5' : '#475569'}" font-size="12">${s42 ? 'Rule 2 Safe' : 'Unknown'}</text>
+          </svg>
+          <div class="mt-2 font-bold text-base text-slate-900">${st.title}</div>
+          <div class="text-sm text-slate-600">${st.desc}</div>
+        </div>
+
+        <div class="md:col-span-6 space-y-4 text-base">
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="font-bold text-rose-900">Rule 3: Proof by Elimination</div>
+            <div class="text-sm text-rose-800 mt-1">If a visited cell has a warning and all neighbours except one are safe, that last cell is marked <b>X (Hazard)</b>.</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-bold text-amber-900">Rule 5: Stop Safely (No Guessing)</div>
+            <div class="text-sm text-amber-800 mt-1">If no unvisited safe cell can be reached, the boat halts and reports <code>"no safe move"</code> instead of risking lives.</div>
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Click Step 1, Step 2, Step 3 above to watch Rule 3 trigger')}
+    `;
+  }
+
+  // SLIDE 6: Rule 4 IDDFS
+  function renderSlide6() {
+    const layers = {
+      1: ['(4,1)', '(3,1)'],
+      2: ['(4,1)', '(3,1)', '(3,2)'],
+      3: ['(4,1)', '(3,1)', '(3,2)', '(4,2)', '(3,3)']
+    };
+    const btns = `
+      <div class="flex gap-2">
+        ${[1,2,3].map(d => `<button data-d="${d}" class="iddfs-btn px-3.5 py-2 rounded-lg text-sm font-semibold border cursor-pointer ${iddfsDepth===d ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : 'bg-white text-slate-800 border-slate-300'}">Depth = ${d}</button>`).join('')}
+      </div>
+    `;
+    return `
+      ${slideHeader(6, 'Finding Shortest Safe Paths (Rule 4: IDDFS)', btns)}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-7 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <svg viewBox="0 0 430 205" class="w-full">
+            <line x1="185" y1="38" x2="185" y2="92" stroke="#0f4c81" stroke-width="3.5"/>
+            <line x1="185" y1="98" x2="105" y2="160" stroke="${iddfsDepth>=2 ? '#059669' : '#94a3b8'}" stroke-width="${iddfsDepth>=2 ? 4 : 2}"/>
+            <line x1="105" y1="160" x2="215" y2="160" stroke="${iddfsDepth>=3 ? '#0f4c81' : '#cbd5e1'}" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <line x1="105" y1="160" x2="40" y2="160" stroke="${iddfsDepth>=3 ? '#0f4c81' : '#cbd5e1'}" stroke-width="2.5" stroke-dasharray="5 3"/>
+
+            <circle cx="185" cy="32" r="24" fill="#0f4c81"/>
+            <text x="185" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">(4,1)</text>
+
+            <circle cx="185" cy="94" r="24" fill="#0284c7"/>
+            <text x="185" y="99" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">(3,1)</text>
+
+            <circle cx="105" cy="162" r="26" fill="${iddfsDepth>=2 ? '#059669' : '#cbd5e1'}"/>
+            <text x="105" y="159" text-anchor="middle" fill="${iddfsDepth>=2 ? '#fff' : '#334155'}" font-size="12" font-weight="bold">(3,2)</text>
+            <text x="105" y="174" text-anchor="middle" fill="${iddfsDepth>=2 ? '#d1fae5' : '#475569'}" font-size="10">${iddfsDepth>=2 ? 'GOAL!' : 'D2'}</text>
+
+            <circle cx="220" cy="162" r="22" fill="${iddfsDepth>=3 ? '#0284c7' : '#e2e8f0'}"/>
+            <text x="220" y="166" text-anchor="middle" fill="${iddfsDepth>=3 ? '#fff' : '#475569'}" font-size="11" font-weight="bold">(4,2)</text>
+
+            <circle cx="35" cy="162" r="22" fill="${iddfsDepth>=3 ? '#0284c7' : '#e2e8f0'}"/>
+            <text x="35" y="166" text-anchor="middle" fill="${iddfsDepth>=3 ? '#fff' : '#475569'}" font-size="11" font-weight="bold">(3,3)</text>
+
+            <rect x="285" y="15" width="125" height="36" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+            <text x="347" y="38" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="bold">(5,1) Hazard Skipped</text>
+            <line x1="210" y1="32" x2="282" y2="32" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3"/>
+          </svg>
+          <div class="text-sm text-slate-700 mt-1">Visited at Depth ${iddfsDepth}: <span class="font-mono font-bold text-[#0f4c81]">${layers[iddfsDepth].join(' \u2192 ')}</span></div>
+        </div>
+
+        <div class="md:col-span-5 space-y-3 text-base">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">Why Iterative Deepening?</div>
+            <div class="text-sm text-slate-600 mt-1">Checks Depth 1, then Depth 2, then 3... so the very first path found is always the shortest.</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">Fast &amp; Turbo-Prolog Safe</div>
+            <div class="text-sm text-slate-600 mt-1">Uses <code>id_seen(X,Y,G)</code> pruning and a visited list — zero <code>findall</code>, zero memory bloat.</div>
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Rule 4 never plans a step onto an unproven or hazardous cell')}
+    `;
+  }
+
+  // SLIDE 7: Boat Capacity 2 & Triage
+  function renderSlide7() {
+    const steps = [
+      { boat: ['elder'], cap: '1 / 2 Full', msg: 'Boat reaches (5,3) already carrying 1 Elder.' },
+      { boat: ['elder', 'child'], cap: '2 / 2 FULL', msg: 'Triage picks CHILD over Adult! Adult is marked H on the map.' },
+      { boat: [], cap: '0 / 2 Empty', msg: 'Boat returns along safe path to Shelter (1,1), drops off 2, then fetches H.' }
+    ];
+    const st = steps[triageStage];
+    const btns = `
+      <div class="flex gap-2">
+        ${[0,1,2].map(i => `<button data-tr="${i}" class="tr-btn px-3.5 py-2 rounded-lg text-sm font-semibold border cursor-pointer ${triageStage===i ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : 'bg-white text-slate-800 border-slate-300'}">Phase ${i+1}</button>`).join('')}
+      </div>
+    `;
+    return `
+      ${slideHeader(7, 'Boat Capacity 2 & Children-First Triage (Rule 6)', btns)}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-5 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-base">
+          <div class="text-sm font-bold text-slate-600">Pickup Priority Order</div>
+          <div class="p-3.5 rounded-lg bg-rose-600 text-white font-bold flex justify-between"><span>1. Child</span><span>First</span></div>
+          <div class="p-3.5 rounded-lg bg-amber-500 text-white font-bold flex justify-between"><span>2. Elder</span><span>Second</span></div>
+          <div class="p-3.5 rounded-lg bg-sky-600 text-white font-bold flex justify-between"><span>3. Adult</span><span>Third</span></div>
+        </div>
+
+        <div class="md:col-span-7 p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-bold text-slate-900">Rescue Boat Seats</span>
+            <span class="px-3 py-1 rounded-md text-sm font-mono font-bold bg-[#0f4c81] text-white">${st.cap}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            ${[0,1].map(slot => `
+              <div class="h-24 rounded-xl border-2 border-dashed flex items-center justify-center font-bold text-base ${st.boat[slot] ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-300 bg-white text-slate-500'}">
+                ${st.boat[slot] ? 'Seat '+(slot+1)+': '+st.boat[slot].toUpperCase() : 'Empty Seat '+(slot+1)}
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-3.5 rounded-lg bg-white border border-slate-200 text-base text-slate-800 font-medium">
+            ${st.msg}
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Real trace from Scenario 1 Steps 10 to 22')}
+    `;
+  }
+
+  // SLIDE 8: V2 Rising Water
+  function renderSlide8() {
+    const c43 = floodStep >= 1 ? 'shallow' : 'land';
+    const c74 = floodStep >= 2 ? 'deep' : 'shallow';
+    const c75 = floodStep >= 3 ? 'shallow' : 'land';
+    const c47 = floodStep >= 5 ? 'deep' : (floodStep >= 4 ? 'shallow' : 'land');
+    const c38 = floodStep >= 6 ? 'deep' : 'shallow';
+    const badge = (t) => t==='land' ? 'bg-amber-100 text-amber-900 border-amber-300' : (t==='shallow' ? 'bg-sky-100 text-sky-900 border-sky-300' : 'bg-blue-900 text-white border-blue-950');
+    const slider = `
+      <div class="flex items-center gap-3 text-base">
+        <span class="font-mono font-bold text-[#0f4c81]">Step ${floodStep * 5}</span>
+        <input id="flood-slider" type="range" min="0" max="6" value="${floodStep}" class="accent-[#0f4c81] w-40 cursor-pointer"/>
+      </div>
+    `;
+    return `
+      ${slideHeader(8, 'V2: Rising Water Changes the Map Live', slider)}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-7 p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="grid grid-cols-5 gap-2.5 text-center text-sm">
+            <div class="p-3.5 rounded-xl border ${badge(c43)}"><div class="font-mono font-bold">(4,3)</div><div class="mt-1 font-semibold uppercase">${c43}</div></div>
+            <div class="p-3.5 rounded-xl border ${badge(c74)}"><div class="font-mono font-bold">(7,4)</div><div class="mt-1 font-semibold uppercase">${c74}</div></div>
+            <div class="p-3.5 rounded-xl border ${badge(c75)}"><div class="font-mono font-bold">(7,5)</div><div class="mt-1 font-semibold uppercase">${c75}</div></div>
+            <div class="p-3.5 rounded-xl border ${badge(c47)}"><div class="font-mono font-bold">(4,7)</div><div class="mt-1 font-semibold uppercase">${c47}</div></div>
+            <div class="p-3.5 rounded-xl border ${badge(c38)}"><div class="font-mono font-bold">(3,8)</div><div class="mt-1 font-semibold uppercase">${c38}</div></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2 text-sm font-bold">
+            <span class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">Land</span>
+            <span>&rarr;</span>
+            <span class="px-3 py-1.5 rounded-lg bg-sky-100 text-sky-900 border border-sky-300">Shallow (OK)</span>
+            <span>&rarr;</span>
+            <span class="px-3 py-1.5 rounded-lg bg-blue-900 text-white">Deep (Hazard!)</span>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 space-y-3 text-base">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">Every N Steps (<code>assert</code> / <code>retract</code>)</div>
+            <div class="text-sm text-slate-600 mt-1">Haor &amp; Jamuna flood every 5 steps; Coastal Surge every 4 steps.</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">When Water Rises, Old Paths Expire</div>
+            <div class="text-sm text-slate-600 mt-1">Cells turning <code>deep</code> lose their <code>safe_cell</code> status so the boat reroutes safely.</div>
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Move the Step slider above to watch cells flood over time')}
+    `;
+  }
+
+  // SLIDE 9: V3 Unreliable Clues
+  function renderSlide9() {
+    return `
+      ${slideHeader(9, 'V3: Confirmed Clues vs Rumours (Cautious vs Fast)')}
+      <div class="px-6 md:px-8 py-5 grid md:grid-cols-12 gap-6 items-center flex-1">
+        <div class="md:col-span-5 space-y-2.5 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+            <div><div class="font-bold text-base text-slate-900">(5,1) Hazard</div><div class="text-slate-600">Real deep water</div></div>
+            <span class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-bold">CONFIRMED</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+            <div><div class="font-bold text-base text-slate-900">(4,2) Hazard</div><div class="text-slate-600">False alarm on safe bridge</div></div>
+            <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold">RUMOUR</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+            <div><div class="font-bold text-base text-slate-900">(7,2) Survivor</div><div class="text-slate-600">Trap on collapsed house</div></div>
+            <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold">RUMOUR</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+            <div><div class="font-bold text-base text-slate-900">(5,3) Survivor</div><div class="text-slate-600">Verified Child + Adult</div></div>
+            <span class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-bold">CONFIRMED</span>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-base font-bold text-slate-900 mb-2">Verified DOSBox Comparison (Menu Option 5)</div>
+          <canvas id="v3-chart" width="480" height="235" class="w-full h-auto"></canvas>
+        </div>
+      </div>
+      ${slideFooter('Cautious: 0 incidents (1 rescued) vs Fast: 4 rescued (1 rumour trap)')}
+    `;
+  }
+
+  // SLIDE 10: Turbo Prolog 2.0 Fixes & D-Drive Setup
+  function renderSlide10() {
+    return `
+      ${slideHeader(10, 'Real Bugs Caught & Fixed in Turbo Prolog 2.0')}
+      <div class="px-6 md:px-8 py-5 space-y-4 flex-1 flex flex-col justify-center">
+        <div class="grid md:grid-cols-3 gap-4 text-base">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-sm font-bold text-rose-700">1. Error 610: Code Array Small</div>
+            <div class="font-bold text-slate-900">Fix: <code>code = 3000</code></div>
+            <p class="text-sm text-slate-600">Expanded Turbo Prolog's internal code buffer so all 698 lines compile smoothly.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-sm font-bold text-amber-700">2. IDDFS Stopped at Depth 1</div>
+            <div class="font-bold text-slate-900">Fix: Unbound <code>Path</code></div>
+            <p class="text-sm text-slate-600">Matched <code>Path = [_,p(NX,NY)|_]</code> after search so cutoff flags trigger properly.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-sm font-bold text-sky-700">3. Error 1002: Stack Overflow</div>
+            <div class="font-bold text-slate-900">Fix: Tail-Call Cuts (<code>!</code>)</div>
+            <p class="text-sm text-slate-600">Cleared database backtrack points each step so 96+ steps run in constant stack.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-base">
+          <div class="font-bold text-emerald-950">D-Drive Portable DOSBox Setup (Saves C: Drive Space):</div>
+          <div class="flex flex-wrap gap-2 font-mono text-sm font-bold">
+            <span class="px-3 py-1.5 rounded bg-white border border-emerald-300 text-emerald-900">C: &rarr; D:\\TPROLOG</span>
+            <span class="px-3 py-1.5 rounded bg-white border border-emerald-300 text-emerald-900">D: &rarr; D:\\BONNA</span>
+            <span class="px-3 py-1.5 rounded bg-emerald-700 text-white">0 Bytes used on C:</span>
+          </div>
+        </div>
+      </div>
+      ${slideFooter('Compiled & linked cleanly to FLOOD.EXE (76,643 bytes)')}
+    `;
+  }
+
+  // SLIDE 11: 30-Second Whole-Project Video Demonstration
+  function renderSlide11() {
+    const controls = `
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="vid-play" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#0f4c81] text-white hover:bg-[#0c3d68] cursor-pointer">
+          ${vidPlaying ? '&#9208; Pause' : '&#9654; Play 30s Demo'}
+        </button>
+        <button id="vid-restart" class="px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer">Restart</button>
+        <button id="vid-export" class="px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer">Save .webm</button>
+      </div>
+    `;
+    return `
+      ${slideHeader(11, '30-Second Whole-Project Video Demonstration', controls)}
+      <div class="px-6 md:px-8 py-4 space-y-3 flex-1">
+        <div class="rounded-xl overflow-hidden border-2 border-slate-300 bg-slate-950 shadow-inner">
+          <canvas id="demo-video-canvas" width="840" height="365" class="w-full h-auto block"></canvas>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="vid-clock" class="font-mono text-sm tabular-nums font-bold text-slate-800">00s / 30s</span>
+          <input id="vid-scrub" type="range" min="0" max="30" step="0.05" value="${vidTime}" class="flex-1 accent-[#0f4c81] cursor-pointer"/>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-sm">
+          ${[
+            [0, '0s: Compile in DOSBox'],
+            [5, '5s: Rules 1-4 Grid'],
+            [13, '13s: Triage & Boat'],
+            [20, '20s: V2 Rising Water'],
+            [25, '25s: V3 Cautious vs Fast']
+          ].map(([t, lbl]) => `
+            <button data-vt="${t}" class="vid-chap px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-800 font-medium hover:border-[#0f4c81] hover:bg-white cursor-pointer">${lbl}</button>
+          `).join('')}
+        </div>
+      </div>
+      ${slideFooter('Click Play 30s Demo or jump to any chapter above')}
+    `;
+  }
+
+  // SLIDE 12: Verified Results & Q&A
+  function renderSlide12() {
+    return `
+      ${slideHeader(12, 'Verified Test Results & Conclusion')}
+      <div class="px-6 md:px-8 py-5 space-y-4 flex-1 flex flex-col justify-center">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-3xl font-extrabold text-[#0f4c81]">698</div>
+            <div class="text-sm font-medium text-slate-600 mt-0.5">Lines in FLOOD.PRO</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-3xl font-extrabold text-emerald-700">5 / 5</div>
+            <div class="text-sm font-medium text-slate-600 mt-0.5">Rescued (MVP &amp; Coastal)</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-3xl font-extrabold text-amber-700">0</div>
+            <div class="text-sm font-medium text-slate-600 mt-0.5">Hazard Hits (MVP &amp; V2)</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-3xl font-extrabold text-sky-700">5 Modes</div>
+            <div class="text-sm font-medium text-slate-600 mt-0.5">All Passed in DOSBox</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <canvas id="summary-chart" width="680" height="175" class="w-full h-auto"></canvas>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#0f4c81] text-white flex flex-wrap items-center justify-between gap-2 text-base">
+          <span class="font-medium">Ready for live Turbo Prolog 2.0 demonstration from D:\BONNA</span>
+          <span class="font-bold">Thank You — Any Questions?</span>
+        </div>
+      </div>
+      ${slideFooter('All metrics verified in Borland Turbo Prolog 2.0 (DOSBox 0.74-3)')}
+    `;
+  }
+
+  function drawV3Chart() {
+    const c = document.getElementById('v3-chart');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const metrics = [
+      { label: 'Rescued', cautious: 1, fast: 4, max: 5 },
+      { label: 'Steps/10', cautious: 1.2, fast: 6.1, max: 7 },
+      { label: 'Hazards', cautious: 2, fast: 7, max: 8 },
+      { label: 'Rumours', cautious: 0, fast: 2, max: 4 },
+      { label: 'Incidents', cautious: 0, fast: 1, max: 3 }
+    ];
+    const barW = 24, gap = 86, startX = 48, baseY = 192, maxH = 135;
+    ctx.font = 'bold 13px sans-serif';
+    metrics.forEach((m, i) => {
+      const x = startX + i * gap;
+      const h1 = (m.cautious / m.max) * maxH;
+      const h2 = (m.fast / m.max) * maxH;
+      ctx.fillStyle = '#0f4c81';
+      ctx.fillRect(x, baseY - h1, barW, h1);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(x + barW + 4, baseY - h2, barW, h2);
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(m.cautious), x + barW / 2, baseY - h1 - 6);
+      ctx.fillText(String(m.fast), x + barW + 4 + barW / 2, baseY - h2 - 6);
+      ctx.fillStyle = '#475569';
+      ctx.fillText(m.label, x + barW + 2, baseY + 20);
+    });
+    ctx.fillStyle = '#0f4c81'; ctx.fillRect(300, 12, 14, 14);
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.fillText('Cautious', 320, 24);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(398, 12, 14, 14);
+    ctx.fillStyle = '#0f172a'; ctx.fillText('Fast', 418, 24);
+  }
+
+  function drawSummaryChart() {
+    const c = document.getElementById('summary-chart');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const runs = [
+      { name: '1. MVP Haor', res: 5, steps: 96, haz: 6 },
+      { name: '2. V2 Haor', res: 4, steps: 58, haz: 6 },
+      { name: '3. V2 River', res: 4, steps: 54, haz: 4 },
+      { name: '4. V2 Coastal', res: 5, steps: 72, haz: 8 },
+      { name: '5. V3 Fast', res: 4, steps: 61, haz: 7 }
+    ];
+    const startX = 48, stepX = 126, baseY = 145, maxH = 100;
+    ctx.font = 'bold 12px sans-serif';
+    runs.forEach((r, i) => {
+      const x = startX + i * stepX;
+      const hR = (r.res / 5) * maxH;
+      const hS = (r.steps / 100) * maxH;
+      const hH = (r.haz / 10) * maxH;
+      ctx.fillStyle = '#059669'; ctx.fillRect(x, baseY - hR, 22, hR);
+      ctx.fillStyle = '#0f4c81'; ctx.fillRect(x + 25, baseY - hS, 22, hS);
+      ctx.fillStyle = '#e11d48'; ctx.fillRect(x + 50, baseY - hH, 22, hH);
+      ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+      ctx.fillText(r.res, x + 11, baseY - hR - 5);
+      ctx.fillText(r.steps, x + 36, baseY - hS - 5);
+      ctx.fillText(r.haz, x + 61, baseY - hH - 5);
+      ctx.fillStyle = '#475569';
+      ctx.fillText(r.name, x + 36, baseY + 18);
+    });
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#059669'; ctx.fillRect(420, 8, 12, 12); ctx.fillStyle = '#0f172a'; ctx.fillText('Rescued (/5)', 436, 19);
+    ctx.fillStyle = '#0f4c81'; ctx.fillRect(528, 8, 12, 12); ctx.fillStyle = '#0f172a'; ctx.fillText('Steps', 544, 19);
+    ctx.fillStyle = '#e11d48'; ctx.fillRect(592, 8, 12, 12); ctx.fillStyle = '#0f172a'; ctx.fillText('Hazards', 608, 19);
+  }
+
+  function drawVideoFrame(t) {
+    const c = document.getElementById('demo-video-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+
+    ctx.fillStyle = '#0b1324';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0f4c81';
+    ctx.fillRect(0, 0, W, 38);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('BonnaBondhu — Live Project Walkthrough (30s)', 16, 24);
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText(`${t.toFixed(1)}s / 30.0s`, W - 16, 24);
+    ctx.textAlign = 'left';
+
+    let chap = '', sub = '';
+    if (t < 5) {
+      chap = 'Part 1: Compiling FLOOD.PRO in Turbo Prolog 2.0 (D: Drive)';
+      sub = '698 lines -> Compilation successful -> FLOOD.EXE (76,643 bytes)';
+      drawVidCompile(ctx, W, H, t / 5);
+    } else if (t < 13) {
+      chap = 'Part 2: Exploring & Proving Hazards (Rules 1-4)';
+      sub = 'Quiet cells unlock safe neighbours (S); Rule 3 pins down Hazard (X)';
+      drawVidGrid(ctx, W, H, (t - 5) / 8, 'mvp');
+    } else if (t < 20) {
+      chap = 'Part 3: Children-First Triage & Boat Capacity 2 (Rule 6)';
+      sub = 'Picks Child before Adult at (5,3), marks Adult as H, returns to Shelter B';
+      drawVidGrid(ctx, W, H, (t - 13) / 7, 'triage');
+    } else if (t < 25) {
+      chap = 'Part 4: V2 Rising Water (assert / retract)';
+      sub = 'Water rises Land -> Shallow -> Deep every N steps; boat reroutes';
+      drawVidGrid(ctx, W, H, (t - 20) / 5, 'flood');
+    } else {
+      chap = 'Part 5: V3 Unreliable Clues (Cautious vs Fast)';
+      sub = 'Cautious: 1 rescued, 0 incidents | Fast: 4 rescued, 1 rumour trap';
+      drawVidV3(ctx, W, H, (t - 25) / 5);
+    }
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+    ctx.fillRect(0, H - 56, W, 56);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(chap, 16, H - 31);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(sub, 16, H - 12);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, H - 5, W, 5);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(0, H - 5, W * (t / 30), 5);
+  }
+
+  function drawVidCompile(ctx, W, H, p) {
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(54, 52, W - 108, 26);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText('  Files    Edit    Run    Compile    Options    Setup', 66, 70);
+
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(54, 80, W - 108, 218);
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(56, 82, W - 112, 214);
+
+    const lines = [
+      'C:\\> mount c D:\\TPROLOG   &   mount d D:\\',
+      'C:\\> prolog -ED:\\BONNA\\FLOOD.PRO',
+      'Loading D:\\BONNA\\FLOOD.PRO (698 lines, code=3000)',
+      'Compiling domains -> database -> predicates -> clauses...',
+      'Compilation successful (0 errors, 0 warnings)',
+      'Linking D:\\BONNA\\FLOOD.PRO -> FLOOD.EXE (76,643 bytes)',
+      'Execute (y/n): y'
+    ];
+    const shown = Math.min(lines.length, Math.floor(p * (lines.length + 1)) + 1);
+    ctx.font = '14px monospace';
+    for (let i = 0; i < shown; i++) {
+      ctx.fillStyle = i >= 4 ? '#34d399' : '#e2e8f0';
+      ctx.fillText(lines[i], 76, 114 + i * 26);
+    }
+  }
+
+  function drawVidGrid(ctx, W, H, p, mode) {
+    const gx = 50, gy = 48, cs = 31;
+    const path = [
+      [1,1],[2,1],[3,1],[4,1],[3,1],[3,2],[4,2],[5,2],[4,2],[4,3],[5,3],
+      [5,2],[4,2],[4,1],[3,1],[2,1],[1,1]
+    ];
+    let stepIdx = 0;
+    if (mode === 'mvp') stepIdx = Math.min(6, Math.floor(p * 7));
+    if (mode === 'triage') stepIdx = 5 + Math.min(11, Math.floor(p * 12));
+    if (mode === 'flood') stepIdx = 16;
+    const [ax, ay] = path[stepIdx];
+
+    for (let y = 0; y < 8; y++) {
+      for (let x = 0; x < 8; x++) {
+        const rx = gx + x * cs, ry = gy + y * cs;
+        let fill = '#1e293b', txt = '.';
+        const isA = (x + 1 === ax && y + 1 === ay);
+        const isBase = (x === 0 && y === 0);
+        const isX = (x === 4 && y === 0 && stepIdx >= 5) || (x === 1 && y === 2 && mode !== 'mvp');
+        const isH = (x === 4 && y === 2 && stepIdx >= 10 && stepIdx < 16 && mode === 'triage');
+        const isSurge = (mode === 'flood' && p > 0.35 && ((x===6 && y===3) || (x===3 && y===6 && p>0.65)));
+
+        if (isSurge) { fill = '#1d4ed8'; txt = 'D!'; }
+        else if (isA) { fill = '#2563eb'; txt = 'A'; }
+        else if (isBase) { fill = '#059669'; txt = 'B'; }
+        else if (isX) { fill = '#dc2626'; txt = 'X'; }
+        else if (isH) { fill = '#d97706'; txt = 'H'; }
+        else if (x < 5 && y < 4 && (mode !== 'mvp' || x + y <= stepIdx + 1)) { fill = '#047857'; txt = 'S'; }
+
+        ctx.fillStyle = fill;
+        ctx.fillRect(rx, ry, cs - 3, cs - 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, rx + (cs - 3) / 2, ry + 19);
+      }
+    }
+    ctx.textAlign = 'left';
+
+    const px = 335, py = 48, pw = W - 365, ph = 246;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#334155';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeRect(px, py, pw, ph);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('WHAT THE AGENT SEES & DECIDES', px + 18, py + 30);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '14px monospace';
+    if (mode === 'mvp') {
+      ctx.fillText(`Position  : (${ax},${ay})`, px + 18, py + 66);
+      ctx.fillText('Percepts  : sound / debris / help', px + 18, py + 94);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('WHY [Rule 2]: Quiet -> neighbours SAFE', px + 18, py + 132);
+      if (stepIdx >= 5) {
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('WHY [Rule 3]: (5,1) is HAZARD X!', px + 18, py + 162);
+      }
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText('WHY [Rule 4]: Shortest safe path', px + 18, py + 192);
+    } else if (mode === 'triage') {
+      const boat = stepIdx >= 16 ? '0/2 (Dropped at B)' : (stepIdx >= 10 ? '2/2 [elder, child]' : '1/2 [elder]');
+      const rescued = stepIdx >= 16 ? '2 [C:1 E:1 A:0]' : '0';
+      ctx.fillText(`Position  : (${ax},${ay})`, px + 18, py + 66);
+      ctx.fillText(`Boat Load : ${boat}`, px + 18, py + 94);
+      ctx.fillText(`Rescued   : ${rescued}`, px + 18, py + 122);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('WHY [Rule 6]: Child rescued before Adult!', px + 18, py + 160);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText('Adult marked H -> Return safely to B', px + 18, py + 190);
+    } else {
+      ctx.fillText('V2 Flood Check every 5 steps', px + 18, py + 66);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('(4,3) flooded: land -> shallow', px + 18, py + 102);
+      if (p > 0.35) {
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('(7,4) surged: shallow -> deep (D!)', px + 18, py + 136);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('Old safe_cell cleared -> Rerouting', px + 18, py + 168);
+      }
+    }
+  }
+
+  function drawVidV3(ctx, W, H, p) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText('V3 COMPARISON: CAUTIOUS vs FAST STRATEGY', 64, 78);
+
+    const rows = [
+      { lbl: 'Survivors Rescued', c: 1, f: 4, max: 5, colC: '#10b981', colF: '#f59e0b' },
+      { lbl: 'Steps Taken', c: 12, f: 61, max: 65, colC: '#38bdf8', colF: '#8b5cf6' },
+      { lbl: 'Rumours Used', c: 0, f: 2, max: 4, colC: '#64748b', colF: '#fbbf24' },
+      { lbl: 'Hazard Incidents', c: 0, f: 1, max: 3, colC: '#10b981', colF: '#ef4444' }
+    ];
+    const anim = Math.min(1, p * 1.4);
+    rows.forEach((r, i) => {
+      const y = 106 + i * 48;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(r.lbl, 64, y + 18);
+
+      ctx.fillStyle = r.colC;
+      ctx.fillRect(245, y, (r.c / r.max) * 250 * anim, 14);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '12px monospace';
+      ctx.fillText(`Cautious: ${r.c}`, 510, y + 12);
+
+      ctx.fillStyle = r.colF;
+      ctx.fillRect(245, y + 18, (r.f / r.max) * 250 * anim, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`Fast: ${r.f}`, 510, y + 30);
+    });
+  }
+
+  function stopVideoLoop() {
+    vidPlaying = false;
+    if (vidRaf) { cancelAnimationFrame(vidRaf); vidRaf = null; }
+    vidLastTs = null;
+  }
+
+  function startVideoLoop() {
+    if (vidTime >= 30) vidTime = 0;
+    vidPlaying = true;
+    const playBtn = document.getElementById('vid-play');
+    if (playBtn) playBtn.innerHTML = '&#9208; Pause';
+    function tick(ts) {
+      if (!vidPlaying) return;
+      if (vidLastTs !== null) {
+        vidTime += (ts - vidLastTs) / 1000;
+        if (vidTime >= 30) {
+          vidTime = 30;
+          vidPlaying = false;
+          const b = document.getElementById('vid-play');
+          if (b) b.innerHTML = '&#9654; Replay 30s';
+        }
+      }
+      vidLastTs = ts;
+      drawVideoFrame(vidTime);
+      const scrub = document.getElementById('vid-scrub');
+      const clk = document.getElementById('vid-clock');
+      if (scrub) scrub.value = vidTime.toFixed(2);
+      if (clk) clk.textContent = `${String(Math.floor(vidTime)).padStart(2,'0')}s / 30s`;
+      if (vidPlaying) vidRaf = requestAnimationFrame(tick);
+    }
+    vidRaf = requestAnimationFrame(tick);
+  }
+
+  function exportWebm() {
+    const c = document.getElementById('demo-video-canvas');
+    if (!c || !c.captureStream || typeof MediaRecorder === 'undefined') {
+      alert('Open BONNABONDHU_SLIDES.html in Chrome or Edge to download the .webm video.');
+      return;
+    }
+    const btn = document.getElementById('vid-export');
+    btn.textContent = 'Recording 30s...';
+    btn.disabled = true;
+    recordedChunks = [];
+    const stream = c.captureStream(30);
+    mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'BonnaBondhu_30s_Demo.webm'; a.click();
+      btn.textContent = 'Save .webm'; btn.disabled = false;
+    };
+    vidTime = 0;
+    mediaRecorder.start();
+    startVideoLoop();
+    setTimeout(() => { if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop(); }, 30100);
+  }
+
+  function render() {
+    if (currentSlide !== 10) stopVideoLoop();
+    const stage = document.getElementById('slide-stage');
+    stage.classList.remove('slide-enter');
+    void stage.offsetWidth;
+    stage.classList.add('slide-enter');
+    stage.innerHTML = renderSlideHTML(currentSlide);
+
+    document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+    document.getElementById('btn-prev').disabled = (currentSlide === 0);
+    document.getElementById('btn-next').disabled = (currentSlide === TOTAL_SLIDES - 1);
+
+    const dots = document.getElementById('slide-dots');
+    dots.innerHTML = SLIDE_META.map((m, i) => `
+      <button data-goto="${i}" title="Slide ${m.num}: ${m.title}" class="dot-btn w-8 h-8 rounded-md text-sm font-mono font-bold border cursor-pointer ${i===currentSlide ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : 'bg-white border-slate-300 text-slate-700 hover:border-[#0f4c81]'}">${i+1}</button>
+    `).join('');
+    dots.querySelectorAll('.dot-btn').forEach(b => b.addEventListener('click', () => goTo(Number(b.dataset.goto))));
+
+    stage.querySelectorAll('.scen-btn').forEach(b => b.addEventListener('click', () => { activeScen = b.dataset.scen; render(); }));
+    stage.querySelectorAll('.arch-btn').forEach(b => b.addEventListener('click', () => { activeArchNode = Number(b.dataset.arch); render(); }));
+    stage.querySelectorAll('.r2-btn').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.r2;
+      if (k !== '2,3') { rule2Clicked.add(k); render(); }
+    }));
+    const r2Reset = document.getElementById('btn-r2-reset');
+    if (r2Reset) r2Reset.addEventListener('click', () => { rule2Clicked = new Set(['1,1']); render(); });
+    stage.querySelectorAll('.r3-btn').forEach(b => b.addEventListener('click', () => { rule3Stage = Number(b.dataset.r3); render(); }));
+    stage.querySelectorAll('.iddfs-btn').forEach(b => b.addEventListener('click', () => { iddfsDepth = Number(b.dataset.d); render(); }));
+    stage.querySelectorAll('.tr-btn').forEach(b => b.addEventListener('click', () => { triageStage = Number(b.dataset.tr); render(); }));
+    const fs = document.getElementById('flood-slider');
+    if (fs) fs.addEventListener('input', () => { floodStep = Number(fs.value); render(); });
+
+    if (currentSlide === 8) drawV3Chart();
+    if (currentSlide === 11) drawSummaryChart();
+    if (currentSlide === 10) {
+      drawVideoFrame(vidTime);
+      const vp = document.getElementById('vid-play');
+      const vr = document.getElementById('vid-restart');
+      const ve = document.getElementById('vid-export');
+      const vs = document.getElementById('vid-scrub');
+      vp.addEventListener('click', () => { if (vidPlaying) { stopVideoLoop(); vp.innerHTML = '&#9654; Play 30s Demo'; } else startVideoLoop(); });
+      vr.addEventListener('click', () => { vidTime = 0; startVideoLoop(); });
+      ve.addEventListener('click', exportWebm);
+      vs.addEventListener('input', () => {
+        stopVideoLoop();
+        vp.innerHTML = '&#9654; Play 30s Demo';
+        vidTime = Number(vs.value);
+        drawVideoFrame(vidTime);
+        document.getElementById('vid-clock').textContent = `${String(Math.floor(vidTime)).padStart(2,'0')}s / 30s`;
+      });
+      stage.querySelectorAll('.vid-chap').forEach(b => b.addEventListener('click', () => {
+        vidTime = Number(b.dataset.vt);
+        startVideoLoop();
+      }));
+    }
+  }
+
+  function goTo(i) {
+    currentSlide = Math.max(0, Math.min(TOTAL_SLIDES - 1, i));
+    render();
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(currentSlide - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(currentSlide + 1));
+  document.getElementById('btn-jump-video').addEventListener('click', () => { goTo(10); startVideoLoop(); });
+
+  const ovModal = document.getElementById('overview-modal');
+  document.getElementById('btn-overview').addEventListener('click', () => {
+    const g = document.getElementById('overview-grid');
+    g.innerHTML = SLIDE_META.map((m, i) => `
+      <button data-ov="${i}" class="ov-item text-left p-3.5 rounded-xl border cursor-pointer ${i===currentSlide ? 'border-[#0f4c81] bg-sky-50' : 'border-slate-200 bg-slate-50 hover:border-slate-400'}">
+        <div class="text-sm font-bold text-[#0f4c81]">Slide ${m.num}</div>
+        <div class="text-base font-semibold text-slate-900 mt-0.5">${m.title}</div>
+      </button>
+    `).join('');
+    g.querySelectorAll('.ov-item').forEach(b => b.addEventListener('click', () => { ovModal.classList.add('hidden'); goTo(Number(b.dataset.ov)); }));
+    ovModal.classList.remove('hidden');
+  });
+  document.getElementById('btn-close-overview').addEventListener('click', () => ovModal.classList.add('hidden'));
+
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goTo(currentSlide + 1);
+    else if (e.key === 'ArrowLeft') goTo(currentSlide - 1);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
